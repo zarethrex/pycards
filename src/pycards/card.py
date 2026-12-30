@@ -1,10 +1,14 @@
+# Copyright (c) 2026 Kristian Zarebski
+# SPDX-License-Identifier: MIT
 """Pycards Card definitions."""
 
-from collections.abc import Iterator
 import contextlib
 import itertools
 import uuid
-from typing import Annotated, Literal, override
+from typing import TYPE_CHECKING, Annotated, Literal, override
+
+if TYPE_CHECKING:
+    from collections.abc import Iterator
 
 try:
     from typing import Self
@@ -16,7 +20,7 @@ import pydantic
 CardNumber = Annotated[int, pydantic.Field(ge=2, le=10)] | Literal["A", "K", "Q", "J"]
 CardSuit = Literal["H", "S", "D", "C"]
 
-DEFAULT_SCORING: dict[CardNumber, int] = {"A": 1, "K": 10, "Q": 10, "J": 10} | {
+DEFAULT_SCORING: dict[CardNumber, int] = {"A": 1, "K": 10, "Q": 10, "J": 10} | {  # pyright: ignore[reportAssignmentType]
     n: n for n in range(2, 11)
 }
 
@@ -26,7 +30,9 @@ __all__ = ["Card", "Deck"]
 class Card(pydantic.BaseModel):
     """Class representing a single playing card."""
 
-    model_config = pydantic.ConfigDict(frozen=True, extra="forbid", strict=True)
+    model_config: pydantic.ConfigDict = pydantic.ConfigDict(  # pyright: ignore[reportIncompatibleVariableOverride]
+        frozen=True, extra="forbid", strict=True
+    )
     suit: Literal["H", "D", "C", "S"]
     rank: CardNumber
 
@@ -106,6 +112,9 @@ class Deck(pydantic.BaseModel):
     name: str = pydantic.Field(f"{uuid.uuid4()}")
     cards: list[Card]
     drawn: list[Card]
+    model_config: pydantic.ConfigDict = pydantic.ConfigDict(  # pyright: ignore[reportIncompatibleVariableOverride]
+        frozen=True, extra="forbid", strict=True
+    )
 
     @classmethod
     @pydantic.validate_call

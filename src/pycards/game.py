@@ -1,5 +1,6 @@
+# Copyright (c) 2027 Kristian Zarebski
+# SPDX-License-Identifier: MIT
 """Methods for commencing gameplay."""
-
 
 import pydantic
 

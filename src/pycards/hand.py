@@ -1,3 +1,5 @@
+# Copyright (c) 2027 Kristian Zarebski
+# SPDX-License-Identifier: MIT
 """Class defining a hand of cards."""
 
 import random as rdm
@@ -19,6 +21,9 @@ class Hand(pydantic.BaseModel):
 
     deck: Deck
     cards: list[Card]
+    model_config: pydantic.ConfigDict = pydantic.ConfigDict(  # pyright: ignore[reportIncompatibleVariableOverride]
+        frozen=True, extra="forbid", strict=True
+    )
 
     @classmethod
     @pydantic.validate_call

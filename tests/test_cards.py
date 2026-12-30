@@ -54,7 +54,6 @@ def test_discard(n_cards: int, new_deck: bool, is_random: bool):
             deck_orig.ncards_deck,
             STANDARD_DECK_SIZE - 20 + n_cards,
         )
-        print(len(deck_orig.cards))
         assert deck_orig.ncards_deck == STANDARD_DECK_SIZE - 20 + n_cards
     logger.debug(
         "TestDiscard: Hand: %s, Expected: %s\n", len(_hand.cards), 20 - n_cards
@@ -78,10 +77,10 @@ def test_score(new_dict: bool, ace_high: bool, n_cards: int) -> None:
             card = my_deck.draw()
             if not card:
                 continue
-            card.score(score_dict=dict_score)
+            _ = card.score(score_dict=dict_score)
     else:
         for _ in range(n_cards):
             card = my_deck.draw()
             if not card:
                 continue
-            card.score(ace_high=ace_high)
+            _ = card.score(ace_high=ace_high)

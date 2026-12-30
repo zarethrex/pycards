@@ -1,9 +1,10 @@
 """Pycards Card definitions."""
 
+from collections.abc import Iterator
 import contextlib
 import itertools
 import uuid
-from typing import Annotated, Literal
+from typing import Annotated, Literal, override
 
 try:
     from typing import Self
@@ -29,10 +30,12 @@ class Card(pydantic.BaseModel):
     suit: Literal["H", "D", "C", "S"]
     rank: CardNumber
 
+    @override
     def __str__(self) -> str:
         """Return string representation of card."""
         return f"{self.suit}{self.rank}"
 
+    @override
     def __eq__(self, other: object) -> bool:
         """Compare two cards."""
         if not isinstance(other, Card):
@@ -43,6 +46,7 @@ class Card(pydantic.BaseModel):
             raise TypeError(_out_msg)
         return self.suit == other.suit and self.rank == other.rank
 
+    @override
     def __hash__(self) -> int:
         """Hash for this card."""
         return hash((self.suit, self.rank))
@@ -121,6 +125,7 @@ class Deck(pydantic.BaseModel):
         """
         return cls(name=name or f"{uuid.uuid4()}", cards=build_deck(n_packs), drawn=[])
 
+    @override
     def __str__(self) -> str:
         """Return string representation of deck."""
         _cards_in_deck = [str(card) for card in self.cards if card not in self.drawn]
@@ -143,20 +148,15 @@ class Deck(pydantic.BaseModel):
         Card
             the drawn card.
         """
-        for i in range(len(self.cards)):
-            _front = self.cards[i]
-            _back = self.cards[-i]
-
-            if from_bottom and _front not in self.drawn:
-                _card = self.cards.pop(i)
+        _candidates: Iterator[Card] | list[Card] = (
+            reversed(self.cards) if from_bottom else self.cards
+        )
+        for card in _candidates:
+            if card not in self.drawn:
+                self.cards.remove(card)
                 if replace:
-                    self.drawn.append(_card)
-                return _card
-            if not from_bottom and _back not in self.drawn:
-                _card = self.cards.pop(-i)
-                if replace:
-                    self.drawn.append(_card)
-                return _card
+                    self.drawn.append(card)
+                return card
         raise ValueError("No cards remaining.")
 
     def __add__(self, other: Self | Card) -> Self:

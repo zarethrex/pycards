@@ -73,5 +73,4 @@ class Hand(pydantic.BaseModel):
         for _ in range(n_cards):
             _draw_index: int = 0 if not random else rdm.randint(0, len(self.cards) - 1)
             _target_deck += self.cards[_draw_index]
-            self.cards.pop(_draw_index)
-
+            _ = self.cards.pop(_draw_index)

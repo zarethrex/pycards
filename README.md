@@ -5,94 +5,76 @@ A module consisting of objects to represent a standard pack of 52 playing cards.
 
 ## The Basics
 
-The best way to show the capability of the module is to demonstrate it through examples. The `Deck` object by default initialises the standard 52 card deck including shuffling.
+`Deck.build()` creates a pack of 52 cards in a fixed order. Shuffle the list of
+remaining cards with Python's `random.shuffle` whenever you want to mix them.
 
 ```python
-from pycards import Deck
+import random
+from pycards.card import Deck
 
-my_deck = Deck()
+deck = Deck.build()
+random.shuffle(deck.cards)
+card = deck.draw()
+assert len(deck.cards) == 51
 
-my_deck.shuffle() # For those few who require an extra reshuffle ;
+# Return the card before shuffling the whole pack again.
+deck += card
+random.shuffle(deck.cards)
+assert len(deck.cards) == 52
 ```
 
-From the deck we can either draw individual cards:
+### Dealing and combining hands
+
+`deal_cards` returns a tuple of hands. Use `Hand.draw_hand` to draw just one
+hand. You can combine hands drawn from the same deck.
 
 ```python
-# Draw cards from the top of the deck as opposed to randomly
-# This is default behaviour.
-# Also return the card to the deck when finished and reshuffle
+from pycards import deal_cards
+from pycards.card import Deck
+from pycards.hand import Hand
 
-my_card = my_deck.draw(from_top=True, replace=True)
-print(my_card)
-my_deck.reshuffle()
-```
-or deal a number of cards to a number of players utilising the `Hand` class:
+deck = Deck.build()
+hands = deal_cards(deck, n_cards=7, n_players=3)
+assert len(hands) == 3
 
-```python
-cards_per_player  = 7
-number_of_players = 3
-
-hands = my_deck.deal(cards_per_player, number_of_players)
-```
-here `hands` would be a list of objects of type `Hand`.
-
-## More Advanced Methods
-
-### Combining Hands
-
-We can add hands together. The cards from hand are combined with another to form a new hand.
-```python
-from pycards import Deck
-
-my_deck = Deck()
-
-hand_a = my_deck.draw_hand(cards_per_player) # Only want a single hand
-hand_b = my_deck.draw_hand(cards_per_player)
-
-new_hand = hand_a + hand_b
+extra = Hand.draw_hand(deck=deck, n_cards=2)
+combined = hands[0] + extra
+assert len(combined.cards) == 9
 ```
 
-### Scoring Cards
+### Scoring cards
 
-In games where rank of a card leads to scoring you can use the `score` function of the `Card` class:
-
-```python
-from pycards import Deck
-
-my_deck = Deck()
-
-card = my_deck.draw()
-
-# Score using Ace-High
-# (i.e. Ace = 11 as opposed to the default of 1)
-
-print(card.score(ace_high=True)
-```
-in addition you can create your own scoring dictionary which will be used instead:
+Use `ace_high` to count an ace as 11. To customise a score, copy the default
+mapping so that all other ranks keep their values.
 
 ```python
-new_scores = {'A' : 5, 'K' : 2, ...}
+from pycards.card import Card, DEFAULT_SCORING
 
-card.score(score_dict=new_scores)
+ace = Card(suit="H", rank="A")
+assert ace.score() == 1
+assert ace.score(ace_high=True) == 11
+
+scores = {**DEFAULT_SCORING, "A": 5, "K": 2}
+assert ace.score(score_dict=scores) == 5
 ```
 
-### Discarding Cards
+### Discarding cards
 
-In a game where cards are discarded you will need to create an empty discard pile to which the cards are sent:
+By default `discard` returns cards to the original deck. Pass an empty deck
+as `to_deck` to start a separate discard pile.
 
 ```python
-from pycards import Deck
+from pycards.card import Deck
+from pycards.hand import Hand
 
-my_deck = Deck()
-discard_pile = Deck(empty=True)
+deck = Deck.build()
+discard_pile = Deck.build(n_packs=0)
+hand = Hand.draw_hand(deck=deck, n_cards=6)
 
-hand = my_deck.draw_hand(6)
-
-# Discard the top card back to the parent deck
 hand.discard(1)
-
-# Discard a card at random to the discard pile
 hand.discard(1, to_deck=discard_pile, random=True)
+assert len(hand.cards) == 4
+assert len(discard_pile.cards) == 1
 ```
 
 ## Testing
